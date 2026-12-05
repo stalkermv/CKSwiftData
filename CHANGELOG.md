@@ -45,6 +45,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Swift Package Index configuration for the DocC documentation.
 
 ### Changed
+- A merge of local edits into a fetched record that fails validation is logged
+  under `CKSwiftData.Merging` and trips an assertion instead of being skipped
+  silently.
 - Rewrote the `@CloudModel`, `@Attribute`, and `@Relationship` macros to
   generate typed storage and schema metadata.
 - `@CloudModel` uses the class name as the record type when `recordType:` is

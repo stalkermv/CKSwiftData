@@ -1,4 +1,19 @@
 import Foundation
+import Logging
+
+private let logger = Logger(label: "CKSwiftData.Merging")
+
+/// Builds a merged record from parts that were already validated. A failure means
+/// that invariant is broken, so it is reported instead of passing silently.
+private func validated<Record>(_ build: () throws -> Record) -> Record? {
+    do {
+        return try build()
+    } catch {
+        logger.error("A merged record failed validation.", metadata: ["error": "\(error)"])
+        assertionFailure("A merged record failed validation: \(error)")
+        return nil
+    }
+}
 
 @MainActor
 extension CloudRecordContext {
@@ -121,13 +136,15 @@ extension CloudRecordContext {
             for (fieldID, value) in pending.values {
                 fields[fieldID] = value
             }
-            if let merged = try? CloudRecordSnapshot(
-                id: snapshot.id,
-                modelID: snapshot.modelID,
-                changeTag: snapshot.changeTag,
-                fields: fields,
-                isPartial: false
-            ) {
+            if let merged = validated({
+                try CloudRecordSnapshot(
+                    id: snapshot.id,
+                    modelID: snapshot.modelID,
+                    changeTag: snapshot.changeTag,
+                    fields: fields,
+                    isPartial: false
+                )
+            }) {
                 baselines[snapshot.id] = snapshot
                 snapshots[snapshot.id] = merged
                 stagedMutations[snapshot.id] = rebased(pending, onto: snapshot)
@@ -227,13 +244,15 @@ extension CloudRecordContext {
             }
         }
         guard values.isEmpty == false || removedFields.isEmpty == false else { return nil }
-        return try? CloudRecordMutation(
-            id: current.id,
-            modelID: current.modelID,
-            values: values,
-            removedFields: removedFields,
-            policy: current.policy
-        )
+        return validated {
+            try CloudRecordMutation(
+                id: current.id,
+                modelID: current.modelID,
+                values: values,
+                removedFields: removedFields,
+                policy: current.policy
+            )
+        }
     }
 
     private enum MutationFieldState: Equatable {
@@ -263,13 +282,15 @@ extension CloudRecordContext {
         // only throwing condition is an empty change tag, which cannot be
         // produced by a valid incoming snapshot; retain the incoming value as
         // a defensive fallback if a custom implementation violates it.
-        return (try? CloudRecordSnapshot(
-            id: incoming.id,
-            modelID: incoming.modelID,
-            changeTag: incoming.changeTag ?? existing.changeTag,
-            fields: fields,
-            isPartial: true
-        )) ?? incoming
+        return validated {
+            try CloudRecordSnapshot(
+                id: incoming.id,
+                modelID: incoming.modelID,
+                changeTag: incoming.changeTag ?? existing.changeTag,
+                fields: fields,
+                isPartial: true
+            )
+        } ?? incoming
     }
 
     func mergeFetchFailures(
@@ -335,13 +356,15 @@ extension CloudRecordContext {
                         onto: snapshot
                     )
                     if let current = snapshots[id] {
-                        snapshots[id] = (try? CloudRecordSnapshot(
-                            id: current.id,
-                            modelID: current.modelID,
-                            changeTag: snapshot.changeTag,
-                            fields: current.fields,
-                            isPartial: current.isPartial
-                        )) ?? current
+                        snapshots[id] = validated {
+                            try CloudRecordSnapshot(
+                                id: current.id,
+                                modelID: current.modelID,
+                                changeTag: snapshot.changeTag,
+                                fields: current.fields,
+                                isPartial: current.isPartial
+                            )
+                        } ?? current
                     }
                     states[id] = .dirty
                 } else {
@@ -479,13 +502,15 @@ extension CloudRecordContext {
         case .upsert:
             .upsert
         }
-        return (try? CloudRecordMutation(
-            id: mutation.id,
-            modelID: mutation.modelID,
-            values: mutation.values,
-            removedFields: mutation.removedFields,
-            policy: policy
-        )) ?? mutation
+        return validated {
+            try CloudRecordMutation(
+                id: mutation.id,
+                modelID: mutation.modelID,
+                values: mutation.values,
+                removedFields: mutation.removedFields,
+                policy: policy
+            )
+        } ?? mutation
     }
 
     func merge(

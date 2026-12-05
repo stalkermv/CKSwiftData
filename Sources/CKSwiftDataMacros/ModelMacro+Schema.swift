@@ -65,7 +65,7 @@ extension ModelMacro {
                 let inverseArgument = inverseName.map { "\"\($0)\"" } ?? "nil"
                 let optionsArgument = options.isEmpty ? "[]" : "[\(options.joined(separator: ", "))]"
                 metadata = """
-                \(Module.name).Schema.Relationship(
+                \(String.runtimeModule).Schema.Relationship(
                     name: "\(propertyName)",
                     originalName: \(originalName),
                     options: \(optionsArgument),
@@ -91,7 +91,7 @@ extension ModelMacro {
                 let typeArgument = typeText.map { "\($0).self" } ?? "Any.self"
                 let optionalArgument = typeText?.hasSuffix("?") == true ? "true" : "false"
                 metadata = """
-                \(Module.name).Schema.Attribute(
+                \(String.runtimeModule).Schema.Attribute(
                     name: "\(propertyName)",
                     originalName: \(originalName ?? "nil"),
                     options: [\(options.joined(separator: ", "))],
@@ -103,12 +103,12 @@ extension ModelMacro {
                 """
             }
             return """
-            \(Module.name).Schema.PropertyMetadata(name: "\(propertyName)", keypath: \\\(className).\(propertyName), defaultValue: \(defaultValue), metadata: \(metadata))
+            \(String.runtimeModule).Schema.PropertyMetadata(name: "\(propertyName)", keypath: \\\(className).\(propertyName), defaultValue: \(defaultValue), metadata: \(metadata))
             """
         }.joined(separator: ",\n")
 
         return """
-        public static var schemaMetadata: [\(raw: Module.name).Schema.PropertyMetadata] {
+        public static var schemaMetadata: [\(raw: String.runtimeModule).Schema.PropertyMetadata] {
             return [
                 \(raw: metadataItems)
             ]

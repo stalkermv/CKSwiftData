@@ -21,18 +21,18 @@ public enum ModelMacro: MemberMacro, MemberAttributeMacro, ExtensionMacro {
     }
 
     static var qualifiedConformanceName: String {
-        "\(Module.name).\(conformanceName)"
+        "\(String.runtimeModule).\(conformanceName)"
     }
 
     static var persistentConformanceName: String {
-        "\(Module.name).CloudPersistentModel"
+        "\(String.runtimeModule).CloudPersistentModel"
     }
 
     // MARK: - MemberMacro
 
     static func persistentBackingData(_ className: TokenSyntax) -> DeclSyntax {
         """
-        public var persistentBackingData: any \(raw: Module.name).BackingData<\(className)> {
+        public var persistentBackingData: any \(raw: String.runtimeModule).BackingData<\(className)> {
             get { _$backingData }
             set { _$backingData = newValue }
         }
@@ -41,7 +41,7 @@ public enum ModelMacro: MemberMacro, MemberAttributeMacro, ExtensionMacro {
 
     static func transientBackingData(_ className: TokenSyntax) -> DeclSyntax {
         """
-        @Transient private var _$backingData: any \(raw: Module.name).BackingData<\(className)> = \(className).createBackingData()
+        @Transient private var _$backingData: any \(raw: String.runtimeModule).BackingData<\(className)> = \(className).createBackingData()
         """
     }
 
@@ -70,7 +70,7 @@ public enum ModelMacro: MemberMacro, MemberAttributeMacro, ExtensionMacro {
 
         // Combine everything into the final initializer code
         let initializerCode: DeclSyntax = """
-        \(raw: access)\(raw: required)init(backingData: any \(raw: Module.name).BackingData<\(raw: className.text)>) {
+        \(raw: access)\(raw: required)init(backingData: any \(raw: String.runtimeModule).BackingData<\(raw: className.text)>) {
             \(raw: propertiesInitialization)
             self.persistentBackingData = backingData
         }

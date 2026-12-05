@@ -103,7 +103,7 @@ extension CloudKitDatabaseClient {
         expectedKind: CloudRecordValueKind? = nil
     ) throws -> CloudRecordValue {
         if let value = value as? String { return .string(value) }
-        if let number = CloudKitNumberValue.recordValue(from: value) {
+        if let number = CloudRecordValue(boxedNumber: value) {
             return number
         }
         if let value = value as? Date { return .date(value) }

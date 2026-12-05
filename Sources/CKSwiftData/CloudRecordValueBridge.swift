@@ -23,7 +23,7 @@ extension CloudRecordValue {
         zoneOverride: CloudZoneIdentifier? = nil
     ) throws -> CloudRecordValue {
         if let value = rawValue as? String { return .string(value) }
-        if let number = CloudKitNumberValue.recordValue(from: rawValue) {
+        if let number = CloudRecordValue(boxedNumber: rawValue) {
             return number
         }
         if let value = rawValue as? Date { return .date(value) }

@@ -11,13 +11,17 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "600.0.0" ..< "700.0.0"),
+        .package(url: "https://github.com/apple/swift-log.git", from: "1.6.0"),
         // Documentation generation
         .package(url: "https://github.com/apple/swift-docc-plugin", from: "1.4.0"),
     ],
     targets: [
         .target(
             name: "CKSwiftData",
-            dependencies: ["CKSwiftDataMacros"]
+            dependencies: [
+                "CKSwiftDataMacros",
+                .product(name: "Logging", package: "swift-log")
+            ]
         ),
         .executableTarget(
             name: "CKSwiftDataPerformance",

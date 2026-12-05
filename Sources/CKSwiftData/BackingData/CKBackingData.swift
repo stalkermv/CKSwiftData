@@ -1,9 +1,7 @@
 import CloudKit
-import OSLog
+import Logging
 
-private extension Logger {
-    static let legacy = Logger(subsystem: "com.stalkermv.CKSwiftData", category: "legacy")
-}
+private let logger = Logger(label: "CKSwiftData.Legacy")
 
 /// Record-backed storage used by macro-generated `@CloudModel` declarations.
 ///
@@ -434,7 +432,8 @@ extension CKDatabase {
                 backing.record = record
                 decoded.append(T(backingData: backing))
             case let .failure(error):
-                Logger.legacy.error("Failed to fetch record \(id.recordName): \(error)")
+                logger.error("Failed to fetch a record.", metadata: ["code": "\((error as? CKError)?.code.rawValue ?? -1)"])
+                logger.debug("Failed to fetch record \(id.recordName): \(error)")
             }
         }
         return (decoded, result.queryCursor)

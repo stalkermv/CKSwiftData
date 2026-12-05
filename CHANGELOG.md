@@ -86,7 +86,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   overwrite each other. Encoding and write failures stop with a descriptive
   message instead of an unlabeled `try!` crash.
 - Failed record fetches in the legacy `CKDatabase.records(of:matching:)` helper
-  are logged through `os.Logger` instead of `print`.
+  are logged through [swift-log](https://github.com/apple/swift-log), with the
+  label `CKSwiftData.Legacy`, instead of `print`.
 - `CloudMigrationCoordinator` runs a plan whose stored checkpoint is marked
   completed but does not cover every stage of that plan. It throws
   `CloudMigrationError.invalidStageIndex` instead of reporting success.

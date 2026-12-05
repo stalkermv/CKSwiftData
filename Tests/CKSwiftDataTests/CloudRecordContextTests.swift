@@ -2,61 +2,6 @@ import CKSwiftData
 import Foundation
 import Testing
 
-private actor PausingRecordClient: CloudDatabaseClient {
-    private let base: any CloudDatabaseClient
-    private var entered = false
-    private var releaseContinuation: CheckedContinuation<Void, Never>?
-    private var releaseRequested = false
-    private var shouldPause = true
-
-    init(base: any CloudDatabaseClient) {
-        self.base = base
-    }
-
-    func waitUntilModifyBegins() async {
-        while entered == false {
-            await Task.yield()
-        }
-    }
-
-    func releaseModify() {
-        if let releaseContinuation {
-            releaseContinuation.resume()
-            self.releaseContinuation = nil
-        } else {
-            releaseRequested = true
-        }
-    }
-
-    func fetch(_ request: CloudRecordFetchRequest) async throws -> CloudRecordPage {
-        try await base.fetch(request)
-    }
-
-    func modify(
-        saving mutations: [CloudRecordMutation],
-        deleting recordIDs: [CloudRecordIdentifier],
-        atomic: Bool
-    ) async throws -> CloudModifyResult {
-        entered = true
-        if shouldPause {
-            shouldPause = false
-            await withCheckedContinuation { continuation in
-                releaseContinuation = continuation
-                if releaseRequested {
-                    releaseRequested = false
-                    releaseContinuation = nil
-                    continuation.resume()
-                }
-            }
-        }
-        return try await base.modify(
-            saving: mutations,
-            deleting: recordIDs,
-            atomic: atomic
-        )
-    }
-}
-
 @MainActor
 struct CloudRecordContextTests {
     @Test
@@ -539,7 +484,7 @@ struct CloudRecordContextTests {
         let id = try CloudRecordIdentifier(recordName: "task-rebase", zone: zone)
         let schema = try makeSchema(modelID: modelID, title: title)
         let base = try CKSwiftDataTesting.InMemoryCloudDatabaseClient()
-        let client = PausingRecordClient(base: base)
+        let client = GatedCloudClient(base: base, holding: [.modify(1): .request])
         let context = try CloudRecordContext(
             schema: schema,
             configuration: makeConfiguration(),
@@ -552,14 +497,14 @@ struct CloudRecordContextTests {
         ))
 
         let firstSave = Task { try await context.save() }
-        await client.waitUntilModifyBegins()
+        await client.waitUntilHeld(.modify(1))
         try context.stage(CloudRecordMutation(
             id: id,
             modelID: modelID,
             values: [title: .string("after")],
             policy: .insert
         ))
-        await client.releaseModify()
+        await client.release(.modify(1))
         let firstResult = try await firstSave.value
         #expect(firstResult.saved.first?.fields[title] == .string("before"))
 

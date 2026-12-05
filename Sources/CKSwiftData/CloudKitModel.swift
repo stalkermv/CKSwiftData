@@ -1,10 +1,3 @@
-//
-//  CloudKitModel.swift
-//  CKSwiftData
-//
-//  Created by Valeriy Malishevskyi on 27.10.2025.
-//
-
 import CloudKit
 
 public protocol CloudKitModel: Identifiable, AnyObject {

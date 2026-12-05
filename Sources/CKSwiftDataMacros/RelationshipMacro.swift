@@ -1,10 +1,3 @@
-//
-//  RelationshipMacro.swift
-//  Mem
-//
-//  Created by Valeriy Malishevskyi on 01.09.2025.
-//
-
 import SwiftCompilerPlugin
 import SwiftSyntax
 import SwiftSyntaxBuilder

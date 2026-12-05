@@ -1,7 +1,3 @@
-//
-//  Created by Valeriy Malishevskyi on 27.02.2024.
-//
-
 import SwiftSyntax
 
 extension DeclGroupSyntax {

@@ -1,7 +1,3 @@
-//
-//  Created by Valeriy Malishevskyi on 26.02.2024.
-//
-
 /// A macro that generates relationship properties with both direct access and projected values.
 ///
 /// For a property declared as:

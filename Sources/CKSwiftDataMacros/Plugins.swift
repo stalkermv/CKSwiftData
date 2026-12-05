@@ -1,7 +1,3 @@
-//
-//  Created by Valeriy Malishevskyi on 26.02.2024.
-//
-
 import SwiftCompilerPlugin
 import SwiftSyntaxMacros
 

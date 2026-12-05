@@ -1,10 +1,3 @@
-//
-//  BackingData.swift
-//  CKSwiftData
-//
-//  Created by Valeriy Malishevskyi on 31.08.2025.
-//
-
 import CloudKit
 
 /// Storage behind a macro-generated `@CloudModel` declaration.

@@ -54,7 +54,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   all on the Xcode 27 runner image.
 - `Package.resolved` is no longer tracked.
 - The minimum supported Swift version is now 6.4, which needs Xcode 27 or later.
-- The macro target depends on swift-syntax 604 or later.
+- The macro target accepts any swift-syntax 6xx release, from 600.0.0.
 
 ### Fixed
 - Default values of model properties (`var title: String = ""`,

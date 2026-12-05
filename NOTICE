@@ -1,5 +1,5 @@
 CKSwiftData includes or depends upon third-party open source projects:
 
-- swift-syntax (https://github.com/apple/swift-syntax) — Apache License 2.0
+- swift-syntax (https://github.com/swiftlang/swift-syntax) — Apache License 2.0
 
 Each dependency retains its respective license. Please review their repositories for full terms.

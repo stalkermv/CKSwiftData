@@ -1,56 +1,12 @@
 import CloudKit
 import Foundation
-import os
 
-private enum CloudModelRuntimeCache {
-    // Only macro-generated models opt into this cache. Their identity and
-    // schema declarations are deterministic type-level values. Keep the cache
-    // process-local and keyed by the metatype so every record snapshot does
-    // not repeat identifier validation or metadata parsing.
-    private static let identifiers = OSAllocatedUnfairLock(
-        initialState: [ObjectIdentifier: CloudModelIdentifier]()
-    )
-    private static let schemas = OSAllocatedUnfairLock(
-        initialState: [ObjectIdentifier: CloudModelSchema]()
-    )
+private extension CloudModelIdentifier {
+    static let typeCache = CloudModelTypeCache<CloudModelIdentifier>()
+}
 
-    static func identifier(
-        for modelType: ObjectIdentifier,
-        build: () throws -> CloudModelIdentifier
-    ) throws -> CloudModelIdentifier {
-        if let cached = identifiers.withLock({ $0[modelType] }) {
-            return cached
-        }
-        // Build outside the lock; concurrent first callers may do duplicate
-        // pure work, while the commit below still publishes one canonical value.
-        let identifier = try build()
-        return identifiers.withLock { cache in
-            if let cached = cache[modelType] {
-                return cached
-            }
-            cache[modelType] = identifier
-            return identifier
-        }
-    }
-
-    static func schema(
-        for modelType: ObjectIdentifier,
-        build: () throws -> CloudModelSchema
-    ) throws -> CloudModelSchema {
-        if let cached = schemas.withLock({ $0[modelType] }) {
-            return cached
-        }
-        // See identifier(_:build:): avoid holding the lock while reading the
-        // model declaration and constructing its validated schema.
-        let schema = try build()
-        return schemas.withLock { cache in
-            if let cached = cache[modelType] {
-                return cached
-            }
-            cache[modelType] = schema
-            return schema
-        }
-    }
+private extension CloudModelSchema {
+    static let typeCache = CloudModelTypeCache<CloudModelSchema>()
 }
 
 /// Errors raised while bridging a model declaration to the typed record
@@ -108,7 +64,7 @@ public extension CloudPersistentModel {
         guard cloudModelRuntimeMetadataIsStable else {
             return try build()
         }
-        return try CloudModelRuntimeCache.identifier(for: ObjectIdentifier(Self.self), build: build)
+        return try CloudModelIdentifier.typeCache.value(for: ObjectIdentifier(Self.self), build: build)
     }
 }
 
@@ -214,7 +170,7 @@ public extension CloudPersistentModel where Self: CloudKitModel {
         guard Self.cloudModelRuntimeMetadataIsStable else {
             return try build()
         }
-        return try CloudModelRuntimeCache.schema(for: ObjectIdentifier(Self.self), build: build)
+        return try CloudModelSchema.typeCache.value(for: ObjectIdentifier(Self.self), build: build)
     }
 
     func cloudRecordIdentifier(in zone: CloudZoneIdentifier) throws -> CloudRecordIdentifier {

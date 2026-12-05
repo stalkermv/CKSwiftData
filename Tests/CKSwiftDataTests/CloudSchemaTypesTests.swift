@@ -2,6 +2,7 @@ import CKSwiftData
 import Foundation
 import Testing
 
+@Suite("Schema value types")
 struct CloudSchemaTypesTests {
     @Test
     func cardinalityValidatesBoundsAndExposesShape() throws {

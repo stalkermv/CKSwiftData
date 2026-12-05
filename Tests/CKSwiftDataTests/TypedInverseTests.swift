@@ -2,6 +2,7 @@ import CKSwiftData
 import Foundation
 import Testing
 
+@Suite("Typed inverse relationships")
 struct TypedInverseTests {
     private func inverse(
         of field: String,

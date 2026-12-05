@@ -5,6 +5,7 @@ import Testing
 
 @testable import CKSwiftDataMacros
 
+@Suite("Model macro diagnostics")
 struct ModelMacroDiagnosticsTests {
     private struct Expansion {
         let metadata: String

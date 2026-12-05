@@ -28,6 +28,7 @@ final class RequiredWithoutDefaultModel {
     var detail: String = "detail"
 }
 
+@Suite("Property default values")
 struct DefaultValueTests {
     @MainActor
     private func makeContainer() throws -> (

@@ -25,6 +25,7 @@ final class DeclaredRecordTypeVersioned {
     var title: String = ""
 }
 
+@Suite("Declared record types")
 struct DeclaredRecordTypeTests {
     @Test
     func declaredRecordTypeIsUsedByTheRuntimeMetadata() throws {

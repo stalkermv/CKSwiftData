@@ -7,6 +7,7 @@ final class OptionalWithDefaultModel {
     var nickname: String? = "nick"
 }
 
+@Suite("Optional properties with defaults")
 struct OptionalDefaultTests {
     @Test
     func anOptionalPropertyWithADefaultIsAnOptionalField() throws {

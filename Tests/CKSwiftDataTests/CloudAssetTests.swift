@@ -2,6 +2,7 @@ import CKSwiftData
 import Foundation
 import Testing
 
+@Suite("Cloud assets")
 struct CloudAssetTests {
     @Test
     func stagerUsesUniqueLeasesAndCleansFiles() async throws {

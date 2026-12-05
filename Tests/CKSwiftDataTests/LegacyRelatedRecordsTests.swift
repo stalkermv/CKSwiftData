@@ -2,6 +2,7 @@
 import CloudKit
 import Testing
 
+@Suite("Legacy related records")
 struct LegacyRelatedRecordsTests {
     private func backing<Model: CloudKitModel>(of model: Model) throws -> CKBackingData<Model> {
         try #require(model.persistentBackingData as? CKBackingData<Model>)

@@ -2,6 +2,7 @@ import CKSwiftData
 import Foundation
 import Testing
 
+@Suite("Record identity")
 struct CloudIdentityTests {
     @Test
     func identifiersTrimWhitespaceAndRemainStable() throws {

@@ -1,6 +1,7 @@
 import CKSwiftData
 import Testing
 
+@Suite("Migrations")
 struct CloudMigrationTests {
     @Test
     func migrationPlannerClassifiesAdditionsAndRenames() async throws {

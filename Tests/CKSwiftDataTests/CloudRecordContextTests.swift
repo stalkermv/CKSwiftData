@@ -2,6 +2,7 @@ import CKSwiftData
 import Foundation
 import Testing
 
+@Suite("CloudRecordContext")
 @MainActor
 struct CloudRecordContextTests {
     @Test

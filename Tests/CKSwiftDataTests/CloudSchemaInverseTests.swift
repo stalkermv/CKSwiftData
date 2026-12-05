@@ -2,6 +2,7 @@ import CKSwiftData
 import Foundation
 import Testing
 
+@Suite("Schema inverses")
 struct CloudSchemaInverseTests {
     private func toMany(
         _ name: String,

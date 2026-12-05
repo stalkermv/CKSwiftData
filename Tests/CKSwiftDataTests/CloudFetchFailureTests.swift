@@ -41,6 +41,7 @@ private actor UnreadableRecordClient: CloudDatabaseClient {
     }
 }
 
+@Suite("Fetch failures")
 struct CloudFetchFailureTests {
     private let zone: CloudZoneIdentifier
     private let error = CloudModelError.retryable("zone busy", retryAfter: nil)

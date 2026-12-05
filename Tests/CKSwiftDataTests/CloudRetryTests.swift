@@ -2,6 +2,7 @@ import CKSwiftData
 import Foundation
 import Testing
 
+@Suite("Retry policy")
 struct CloudRetryTests {
     @Test
     func retryPolicyBoundsAttemptsAndHonorsServerDelay() throws {

@@ -42,6 +42,7 @@ private actor AssetStrictClient: CloudDatabaseClient {
     }
 }
 
+@Suite("Unchanged assets")
 struct CloudUnchangedAssetTests {
     @MainActor
     @Test

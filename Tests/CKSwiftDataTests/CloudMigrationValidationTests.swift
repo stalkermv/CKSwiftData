@@ -1,6 +1,7 @@
 import CKSwiftData
 import Testing
 
+@Suite("Migration plan validation")
 struct CloudMigrationValidationTests {
     private let modelID: CloudModelIdentifier
     private let title: CloudFieldIdentifier

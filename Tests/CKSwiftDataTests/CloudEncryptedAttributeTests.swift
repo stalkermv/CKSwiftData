@@ -12,6 +12,7 @@ final class EncryptedAttributeModel {
     var note: String?
 }
 
+@Suite("Encrypted attributes")
 struct CloudEncryptedAttributeTests {
     private func backing(of model: EncryptedAttributeModel) throws -> CKBackingData<EncryptedAttributeModel> {
         try #require(model.persistentBackingData as? CKBackingData<EncryptedAttributeModel>)

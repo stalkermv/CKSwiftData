@@ -2,6 +2,7 @@ import CKSwiftData
 import Foundation
 import Testing
 
+@Suite("Record boundary values")
 struct CloudRecordBoundaryTests {
     @Test
     func snapshotsAndMutationsRoundTripWithoutLosingTypedValues() throws {

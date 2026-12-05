@@ -3,6 +3,7 @@ import CloudKit
 import Foundation
 import Testing
 
+@Suite("Legacy asset staging")
 struct LegacyAssetStagingTests {
     private struct FailingEncodable: Encodable {
         struct Failure: Error {}

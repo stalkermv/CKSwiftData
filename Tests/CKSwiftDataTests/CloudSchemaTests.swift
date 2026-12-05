@@ -1,6 +1,7 @@
 import CKSwiftData
 import Testing
 
+@Suite("Schema")
 struct CloudSchemaTests {
     @Test
     func schemaSortsDeterministicallyAndValidatesInverses() throws {

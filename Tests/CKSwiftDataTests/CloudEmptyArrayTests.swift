@@ -12,6 +12,7 @@ final class EmptyArrayModel {
     var optionalLabels: [String]?
 }
 
+@Suite("Empty array attributes")
 struct CloudEmptyArrayTests {
     @Test
     func emptyScalarArraysSurviveTheModelSnapshotRoundTrip() throws {

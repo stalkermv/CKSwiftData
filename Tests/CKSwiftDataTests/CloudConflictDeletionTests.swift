@@ -2,6 +2,7 @@ import CKSwiftData
 import Foundation
 import Testing
 
+@Suite("Deleting conflicted records")
 struct CloudConflictDeletionTests {
     @MainActor
     @Test

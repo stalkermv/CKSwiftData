@@ -1,6 +1,7 @@
 import CKSwiftData
 import Testing
 
+@Suite("Relationship declarations")
 struct RelationshipCompileTests {
     @Test
     func relationshipExpansionReadsAndWritesTypedBackingData() throws {

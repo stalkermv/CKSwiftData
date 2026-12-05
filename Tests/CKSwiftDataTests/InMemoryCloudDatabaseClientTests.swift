@@ -2,6 +2,7 @@ import CKSwiftData
 import Foundation
 import Testing
 
+@Suite("In-memory database client")
 struct InMemoryCloudDatabaseClientTests {
     @Test
     func insertsFetchesDesiredFieldsAndPaginatesInStableOrder() async throws {

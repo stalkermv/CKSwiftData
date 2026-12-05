@@ -3,6 +3,7 @@ import CloudKit
 import Foundation
 import Testing
 
+@Suite("Value codec")
 struct CloudValueCodecTests {
     private struct Payload: Codable, Equatable, Sendable {
         let title: String

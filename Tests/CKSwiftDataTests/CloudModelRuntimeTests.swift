@@ -98,6 +98,7 @@ private final class DynamicPersistentModel: CloudPersistentModel {
     }
 }
 
+@Suite("Model runtime")
 @MainActor
 struct CloudModelRuntimeTests {
     @Test

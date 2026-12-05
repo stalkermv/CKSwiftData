@@ -2,6 +2,7 @@
 import CloudKit
 import Testing
 
+@Suite("References across zones")
 struct CloudReferenceZoneTests {
     private let field: CloudFieldIdentifier
     private let configured: CloudZoneIdentifier

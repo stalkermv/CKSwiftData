@@ -2,6 +2,7 @@ import CKSwiftData
 import Foundation
 import Testing
 
+@Suite("Deleting an unsaved insert")
 struct CloudDeleteUnsavedInsertTests {
     @MainActor
     private func makeContainer() throws -> (

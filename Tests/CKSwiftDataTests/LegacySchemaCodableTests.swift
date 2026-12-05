@@ -2,6 +2,7 @@ import CKSwiftData
 import Foundation
 import Testing
 
+@Suite("Legacy schema coding")
 struct LegacySchemaCodableTests {
     @Test
     func attributeCodablePreservesStableMetadataAndMakesRuntimeLossExplicit() throws {

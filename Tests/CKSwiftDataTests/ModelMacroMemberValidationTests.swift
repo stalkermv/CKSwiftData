@@ -5,6 +5,7 @@ import Testing
 
 @testable import CKSwiftDataMacros
 
+@Suite("Model macro member validation")
 struct ModelMacroMemberValidationTests {
     private struct MemberExpansion {
         let attributes: [String]

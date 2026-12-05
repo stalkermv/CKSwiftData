@@ -1,6 +1,7 @@
 import CKSwiftData
 import Testing
 
+@Suite("Relationship graphs")
 struct CloudRelationshipGraphTests {
     @Test
     func plannerProducesDeterministicEdgeUpsertsAndDeletes() throws {

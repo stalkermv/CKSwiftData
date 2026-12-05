@@ -2,6 +2,7 @@ import CKSwiftData
 import Foundation
 import Testing
 
+@Suite("Projected fetches")
 struct CloudFetchProjectionTests {
     private let modelID: CloudModelIdentifier
     private let title: CloudFieldIdentifier

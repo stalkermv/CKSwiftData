@@ -65,8 +65,8 @@ struct CloudMigrationValidationTests {
     }
 
     @Test
-    func plannerRejectsRenamingARelationshipIntoAnAttribute() throws {
-        let relationship = try CloudFieldSchema.relationship(CloudRelationshipSchema(
+    func plannerRejectsRenamingARelationshipIntoAnAttribute() {
+        let relationship = CloudFieldSchema.relationship(CloudRelationshipSchema(
             id: parent,
             recordName: parent,
             destination: modelID,

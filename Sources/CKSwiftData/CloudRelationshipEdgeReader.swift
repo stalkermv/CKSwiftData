@@ -64,10 +64,10 @@ public struct CloudRelationshipEdgePage: Codable, Hashable, Sendable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.init(
-            edges: try container.decode([CloudRelationshipEdge].self, forKey: .edges),
-            nextCursor: try container.decodeIfPresent(CloudPageCursor.self, forKey: .nextCursor),
-            failures: try container.decodeIfPresent(
+        try self.init(
+            edges: container.decode([CloudRelationshipEdge].self, forKey: .edges),
+            nextCursor: container.decodeIfPresent(CloudPageCursor.self, forKey: .nextCursor),
+            failures: container.decodeIfPresent(
                 [CloudRecordFailure].self,
                 forKey: .failures
             ) ?? []

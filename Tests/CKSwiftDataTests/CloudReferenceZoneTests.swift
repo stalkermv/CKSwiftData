@@ -29,7 +29,7 @@ struct CloudReferenceZoneTests {
             fieldID: field,
             zoneOverride: configured
         )
-        #expect(value == .reference(try CloudRecordIdentifier(recordName: "task-1", zone: configured)))
+        #expect(try value == .reference(CloudRecordIdentifier(recordName: "task-1", zone: configured)))
     }
 
     @Test
@@ -39,7 +39,7 @@ struct CloudReferenceZoneTests {
             fieldID: field,
             zoneOverride: configured
         )
-        #expect(value == .reference(try CloudRecordIdentifier(recordName: "task-1", zone: configured)))
+        #expect(try value == .reference(CloudRecordIdentifier(recordName: "task-1", zone: configured)))
     }
 
     @Test
@@ -70,6 +70,6 @@ struct CloudReferenceZoneTests {
             cloudKitValue: reference(to: "task-1", inZone: "Archive"),
             fieldID: field
         )
-        #expect(value == .reference(try CloudRecordIdentifier(recordName: "task-1", zone: archive)))
+        #expect(try value == .reference(CloudRecordIdentifier(recordName: "task-1", zone: archive)))
     }
 }

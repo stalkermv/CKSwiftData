@@ -1,29 +1,10 @@
 import CloudKit
-import Logging
-
-private extension Logger {
-    static let legacy = Logger(label: "CKSwiftData.Legacy")
-}
 
 /// Record-backed storage used by macro-generated `@CloudModel` declarations.
 ///
 /// This is part of the legacy compatibility layer. New code should use the
 /// typed runtime (`CloudModelContainer` and `CloudModelContext`).
 final class CKBackingData<T: CloudKitModel>: BackingData {
-    private enum AnyCachedRelationship: Hashable {
-        case single(AnyCloudKitModel)
-        case collection([AnyCloudKitModel])
-
-        func models<Model: CloudKitModel>(_ modelType: Model.Type) -> [Model] {
-            switch self {
-            case let .single(model):
-                (model.boxed as? Model).map { [$0] } ?? []
-            case let .collection(models):
-                models.compactMap { $0.boxed as? Model }
-            }
-        }
-    }
-
     typealias Model = T
 
     var recordID: CKRecord.ID { record.recordID }
@@ -32,7 +13,7 @@ final class CKBackingData<T: CloudKitModel>: BackingData {
     /// Boundary values that intentionally have no local CKRecord payload yet,
     /// such as a fetched asset reference awaiting explicit materialization.
     var boundaryValues: [String: CloudRecordValue] = [:]
-    private var cachedRelationships: [String: AnyCachedRelationship] = [:]
+    var cachedRelationships: [String: AnyCachedRelationship] = [:]
 
     var database: CKDatabase?
 
@@ -269,7 +250,7 @@ final class CKBackingData<T: CloudKitModel>: BackingData {
         }
     }
 
-    private func preconditionFailureValue<Value>(_ propertyName: String) -> Value {
+    func preconditionFailureValue<Value>(_ propertyName: String) -> Value {
         preconditionFailure("Missing default value for relationship \(propertyName) of \(T.self)")
     }
 
@@ -283,226 +264,5 @@ final class CKBackingData<T: CloudKitModel>: BackingData {
             )
         }
         return typed
-    }
-}
-
-// MARK: - Async relationship loading
-
-extension CKBackingData {
-    func loadRelationship<Value>(forKey keyPath: KeyPath<T, Value?>) async throws -> Value?
-        where Value: CloudKitModel
-    {
-        let property = findProperty(forKey: keyPath)
-
-        // If already available via sync path, return it
-        if let existing = getValue(forKey: keyPath) { return existing }
-
-        guard let reference = record[property.name] as? CKRecord.Reference,
-              let database else { return nil }
-
-        let ids = [reference.recordID]
-        let query = CKQuery(recordType: Value.recordType, predicate: NSPredicate(format: "recordID IN %@", ids))
-        let (fetched, _) = try await database.records(of: Value.self, matching: query)
-        guard let model = fetched.first else { return nil }
-
-        // Update caches
-        relatedBackingData[property.name] = model.persistentBackingData
-        cachedRelationships[property.name] = .single(AnyCloudKitModel(model))
-        return model
-    }
-
-    func loadRelationship<Value, OtherModel>(forKey keyPath: KeyPath<T, Value>) async throws -> Value
-        where Value: RelationshipCollection, OtherModel == Value.PersistentElement
-    {
-        let property = findProperty(forKey: keyPath)
-
-        // If already available via sync path or cache, return it
-        let current: Value = getValue(forKey: keyPath)
-        if (current as? [OtherModel])?.isEmpty == false { return current }
-
-        guard let references = record[property.name] as? [CKRecord.Reference],
-              let database, !references.isEmpty
-        else {
-            return current
-        }
-
-        let ids = references.map(\.recordID)
-        let query = CKQuery(recordType: OtherModel.recordType, predicate: NSPredicate(format: "recordID IN %@", ids))
-        let (fetched, _) = try await database.records(of: OtherModel.self, matching: query)
-
-        // Order according to references
-        let mapByName = Dictionary(uniqueKeysWithValues: fetched.map { ($0.recordID.recordName, $0) })
-        let ordered: [OtherModel] = references.compactMap { mapByName[$0.recordID.recordName] }
-
-        // Update caches and related backing data snapshot
-        var related: [String: Any] = [:]
-        for model in ordered {
-            related[model.recordID.recordName] = model.persistentBackingData
-        }
-        relatedBackingData[property.name] = related
-        let cached = ordered.map { AnyCloudKitModel($0) }
-        cachedRelationships[property.name] = .collection(cached)
-
-        return ordered as? Value ?? (property.defaultValue as? Value ?? preconditionFailureValue(property.name))
-    }
-}
-
-extension Schema.Relationship {
-    var referenceAction: CKRecord.ReferenceAction {
-        switch deleteRule {
-        case .cascade:
-            return .deleteSelf
-        case .nullify:
-            return .none
-        case .deny:
-            return .none
-        case .noAction:
-            return .none
-        @unknown default:
-            return .none
-        }
-    }
-}
-
-extension BackingData {
-    var record: CKRecord {
-        guard let backingData = self as? CKBackingData<Model> else {
-            preconditionFailure(
-                "Expected a CKBackingData<\(Model.self)> but found \(type(of: self)); only CKBackingData is supported"
-            )
-        }
-        return backingData.record
-    }
-}
-
-extension CKDatabase {
-    public func save<T: CloudKitModel>(_ model: T) async throws -> T {
-        guard let backingData = model.persistentBackingData as? CKBackingData<T> else {
-            throw CloudModelRuntimeError.missingBackingData
-        }
-        // Save every related record first, including each member of a
-        // to-many relationship, so the parent never references a child that
-        // was not saved.
-        var savedRelated = [CKRecord.ID: CKRecord]()
-        for related in backingData.relatedRecordsToSave {
-            savedRelated[related.recordID] = try await save(related)
-        }
-        backingData.adoptSavedRelatedRecords(savedRelated)
-
-        let savedRecord = try await save(backingData.record)
-        backingData.record = savedRecord
-        backingData.database = self
-        return T(backingData: backingData)
-    }
-
-    public func delete<T: CloudKitModel>(_ model: T) async throws {
-        guard let backingData = model.persistentBackingData as? CKBackingData<T> else {
-            throw CloudModelRuntimeError.missingBackingData
-        }
-        try await deleteRecord(withID: backingData.recordID)
-    }
-}
-
-extension CKQuery {
-    /// Use `NSPredicate(value: true)` if you want to query for all records of a given type.
-    @available(swift 4.2)
-    public convenience init<T: CloudKitModel>(recordType: T.Type, predicate: NSPredicate) {
-        self.init(recordType: T.recordType, predicate: predicate)
-    }
-}
-
-extension CKDatabase {
-    public func records<T: CloudKitModel>(
-        of type: T.Type,
-        matching query: CKQuery,
-        inZoneWith zoneID: CKRecordZone.ID? = nil,
-        desiredKeys: [CKRecord.FieldKey]? = nil,
-        resultsLimit: Int = CKQueryOperation.maximumResults
-    ) async throws -> (records: [T], queryCursor: CKQueryOperation.Cursor?) {
-        var decoded: [T] = []
-        let result = try await records(
-            matching: query,
-            inZoneWith: zoneID,
-            desiredKeys: desiredKeys,
-            resultsLimit: resultsLimit
-        )
-
-        for (id, matchResult) in result.matchResults {
-            switch matchResult {
-            case let .success(record):
-                let backing = CKBackingData<T>(for: T.self, database: self)
-                backing.record = record
-                decoded.append(T(backingData: backing))
-            case let .failure(error):
-                Logger.legacy.error("Failed to fetch a record.", metadata: ["code": "\((error as? CKError)?.code.rawValue ?? -1)"])
-                Logger.legacy.debug("Failed to fetch record \(id.recordName): \(error)")
-            }
-        }
-        return (decoded, result.queryCursor)
-    }
-}
-
-extension CKAsset {
-    /// Encodes `value` to a uniquely named temporary file and wraps it in an
-    /// asset. Every call writes to its own directory, so concurrent or repeated
-    /// calls with the same `fileName` never overwrite each other.
-    convenience init(
-        encodable value: some Encodable,
-        fileName: String,
-        fileExtension: String,
-        encoder: JSONEncoder = JSONEncoder()
-    ) throws {
-        let data = try encoder.encode(value)
-        let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("CKSwiftData", isDirectory: true)
-            .appendingPathComponent(UUID().uuidString, isDirectory: true)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let fileURL = directory.appendingPathComponent("\(fileName).\(fileExtension)")
-        try data.write(to: fileURL)
-        self.init(fileURL: fileURL)
-    }
-}
-
-extension CKBackingData {
-    func preloadAllRelationships() async throws {
-        guard let database else { return }
-        for property in T.schemaMetadata {
-            guard let relationship = property.metadata as? Schema.Relationship else { continue }
-
-            if relationship.isToOneRelationship {
-                guard relatedBackingData[relationship.name] == nil,
-                      let reference = record[relationship.name] as? CKRecord.Reference else { continue }
-                let fetched = try await database.record(for: reference.recordID)
-                relatedBackingData[relationship.name] = fetched
-                continue
-            }
-
-            if let references = record[relationship.name] as? [CKRecord.Reference], !references.isEmpty {
-                var current = (relatedBackingData[relationship.name] as? [String: Any]) ?? [:]
-                let missing = references.map(\.recordID.recordName).filter { current[$0] == nil }
-                if missing.isEmpty { continue }
-
-                // Fetch all referenced records and store as CKRecord map
-                let ids = references.map(\.recordID)
-                let query = CKQuery(recordType: relationship.destination, predicate: NSPredicate(format: "recordID IN %@", ids))
-                let result = try await database.records(matching: query)
-                for (rid, match) in result.matchResults {
-                    if case let .success(rec) = match {
-                        current[rid.recordName] = rec
-                    }
-                }
-                relatedBackingData[relationship.name] = current
-            }
-        }
-    }
-}
-
-extension AnyKeyPath {
-    var _rootType: Any.Type {
-        Self.rootType
-    }
-
-    var _valueType: Any.Type {
-        Self.valueType
     }
 }

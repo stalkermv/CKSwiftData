@@ -1,7 +1,3 @@
-//
-//  Created by Valeriy Malishevskyi on 26.02.2024.
-//
-
 /// A macro that generates relationship properties with both direct access and projected values.
 ///
 /// For a property declared as:
@@ -27,5 +23,6 @@ public macro Relationship(
     minimum: Int = 0,
     maximum: Int = 0,
     originalName: String? = nil,
+    inverseName: String? = nil,
     hashModifier: String? = nil
 ) = #externalMacro(module: "CKSwiftDataMacros", type: "RelationshipMacro")
